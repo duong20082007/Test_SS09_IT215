@@ -47,10 +47,7 @@ def http_exception_handler(request: Request, exc: Exception):
     )
     
 @app.exception_handler(Exception)
-def http_exception_handler(
-    request: Request,
-    exc: Exception
-):
+def http_exception_handler(request: Request, exc: Exception):
     response = create_response(request, status.HTTP_500_INTERNAL_SERVER_ERROR, 'Failed', error=str(exc))
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -87,7 +84,7 @@ def create_ticket(request: Request, new_ticket: CreateTickets):
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail='ERR-CINE-01: Ticket conflict for movie and room combination.'
             )
-    new = {
+    new_movies = {
         'id': max((t.get('id') for t in tickets_db) , default=0) + 1,
         'movie_name': new_ticket.movie_name,
         'room_code': new_ticket.room_code.upper(),
@@ -95,7 +92,7 @@ def create_ticket(request: Request, new_ticket: CreateTickets):
         "status": "confirmed",
         'created_at': datetime.now().isoformat()
     }
-    tickets_db.append(new) 
+    tickets_db.append(new_movies) 
     return create_response(request, status.HTTP_201_CREATED, 'Đặt vé thành công!')
 
 @app.delete('/tickets/{ticket_id}')
